@@ -1,26 +1,21 @@
 
 import requests
 from wikipedia_client import get_links
-
+from search_engine import bfs
 
 def main():
 
     print("Wikipedia Rabbit Hole")
     print("-" * 30)
     topic = input("Enter a Wikipedia topic: ")
+    goal = input('Enter end topic: ')
 
-    if not topic:
+    if not topic or not goal:
         print("No topic selected")
         return
 
     try:
-        links = get_links(topic)
-
-        print(f"Article: {topic}")
-        print(f"Total links found: {len(links)}")
-        print("First connected articles:")
-        for index, link in enumerate(links[:20], start=1):
-            print(f"{index} - {link}")
+        bfs(topic, goal, 20)
 
     except (requests.RequestException, ValueError, RuntimeError) as error:
         print(f"Error: {error}")
