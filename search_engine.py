@@ -8,7 +8,7 @@ def bfs(start, goal, limit):
     queue = deque()
     visited = set()
 
-    queue.append(start)
+    queue.append([start])
     visited.add(start)
 
     clicks = 0
@@ -16,12 +16,14 @@ def bfs(start, goal, limit):
     while queue:
         print(f"Iteration : {clicks}")
 
+
         if clicks > limit:
             print("No results")
             return
 
-        for _ in range(len(queue)):
-            article = queue.popleft()
+        for i in range(len(queue)):
+            path = queue.popleft()
+            article = path[clicks]
             print(f"Checking {article}")
 
             try:
@@ -35,11 +37,19 @@ def bfs(start, goal, limit):
                 if item.lower() == goal.lower():
                     print("FOUND!")
                     print(f"clicks = {clicks + 1}")
+
+                    print("Path:")
+                    for elem in path:
+                        print(f"{elem} -> ", end='')
+
+                    print(goal)
                     return
 
                 if item in visited:
                     continue
-                queue.append(item)
+                new = path.copy()
+                new.append(item)
+                queue.append(new)
                 visited.add(item)
 
         clicks += 1
