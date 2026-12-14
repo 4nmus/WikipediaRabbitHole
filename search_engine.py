@@ -1,61 +1,77 @@
 from collections import deque
 from wikipedia_client import get_links
+import threading
 
+ignore = {
+    "ISBN (identifier)",
+    "ISSN (identifier)",
+    "Doi (identifier)",
+    "PMID (identifier)",
+    "PMC (identifier)",
+    "OCLC (identifier)",
+    "Bibcode (identifier)",
+    "JSTOR (identifier)",
+    "Wayback Machine",
+    "Internet Archive",
+    "Wikimedia Commons"
+}
 
+def parallel_bfs(start, goal, limit=5):
+    forward = {start: [start]}
+    backward = {goal: [goal]}
 
-def bfs(start, goal, limit):
+    stop = threading.Event()
+    lock = threading.Lock()
 
-    queue = deque()
-    visited = set()
+    def bfs(source, visited, other):
+        queue = deque([[source]])
 
-    queue.append([start])
-    visited.add(start)
-
-    clicks = 0
-
-    while queue:
-        print(f"Iteration : {clicks}")
-
-
-        if clicks > limit:
-            print("No results")
-            return
-
-        for i in range(len(queue)):
+        while queue and not stop.is_set():
             path = queue.popleft()
-            article = path[clicks]
-            print(f"Checking {article}")
+            if len(path) - 1 >= limit:
+                continue
+
 
             try:
-                articles = get_links(article)
-            except ValueError as error:
-                print(f'Skipped : {error}')
+                articles = get_links(path[-1])
+            except ValueError:
+                print(f"Skipped {path[-1]}")
                 continue
 
             for item in articles:
+                with lock:
+                    if stop.is_set():
+                        return
 
-                if item.lower() == goal.lower():
-                    print("FOUND!")
-                    print(f"clicks = {clicks + 1}")
+                    if item in visited or item in ignore:
+                        continue
 
-                    print("Path:")
-                    for elem in path:
-                        print(f"{elem} -> ", end='')
+                    new_path = path + [item]
+                    visited[item] = new_path
 
-                    print(goal)
-                    return
+                    if item in other:
+                        print(f"Meeted at {item}")
+                        print(" -> ".join(forward[item]))
+                        print(" -> ".join(backward[item]))
 
-                if item in visited:
-                    continue
-                new = path.copy()
-                new.append(item)
-                queue.append(new)
-                visited.add(item)
+                        stop.set()
+                        return
 
-        clicks += 1
+                queue.append(new_path)
+
+    t1 = threading.Thread(target=bfs, args=(start, forward, backward))
+    t2 = threading.Thread(target=bfs, args=(goal, backward, forward))
+
+    t1.start()
+    t2.start()
+    t1.join()
+    t2.join()
+
+    if not stop.is_set():
+        print("No results")
 
 if __name__ == "__main__":
     start = "Google"
-    goal = "IBM"
+    goal = "Big data"
     limit = 20
-    bfs(start, goal, limit)
+    parallel_bfs(start, goal, limit)
