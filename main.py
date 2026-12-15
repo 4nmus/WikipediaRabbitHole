@@ -1,7 +1,7 @@
 
 import requests
 from wikipedia_client import get_links
-from search_engine import bfs
+from search_engine import parallel_bfs
 
 def main():
 
@@ -15,7 +15,7 @@ def main():
         return
 
     try:
-        bfs(topic, goal, 20)
+        parallel_bfs(topic, goal, 20)
 
     except (requests.RequestException, ValueError, RuntimeError) as error:
         print(f"Error: {error}")

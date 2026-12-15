@@ -16,7 +16,11 @@ ignore = {
     "Wikimedia Commons"
 }
 
-def parallel_bfs(start, goal, limit=5):
+def parallel_bfs(start: str, goal: str, limit=5):
+    """
+    Launch 2 bfs searches from start and from goal.
+    """
+
     forward = {start: [start]}
     backward = {goal: [goal]}
 

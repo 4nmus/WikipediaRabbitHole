@@ -1,4 +1,5 @@
 import requests
+from functools import lru_cache
 
 API_URL = "https://en.wikipedia.org/w/api.php"
 
@@ -9,7 +10,7 @@ HEADERS = {
     )
 }
 
-
+@lru_cache(maxsize=1000) # Save on API requests
 def get_links(title: str) -> list[str]:
     """
     Fetch all Wikipedia articles  from a given article
